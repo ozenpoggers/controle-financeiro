@@ -1,0 +1,82 @@
+{
+  "uid": "controle-financeiro-observabilidade",
+  "title": "Controle Financeiro - Observabilidade",
+  "tags": ["fastapi", "prometheus", "observabilidade"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Latência p50",
+      "type": "timeseries",
+      "description": "Percentil 50 da duração HTTP nos últimos 5 minutos.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "palette-classic" } }, "overrides": [] },
+      "targets": [{ "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))", "legendFormat": "p50", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "title": "Latência p95",
+      "type": "timeseries",
+      "description": "Percentil 95 da duração HTTP nos últimos 5 minutos.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "palette-classic" } }, "overrides": [] },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))", "legendFormat": "p95", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "title": "Respostas 5xx (%)",
+      "type": "timeseries",
+      "description": "Percentual de respostas 5xx sobre o total nos últimos 5 minutos.",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+      "targets": [{ "expr": "100 * (sum(rate(http_requests_total{status=\"5xx\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 1e-9)", "legendFormat": "5xx", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "title": "Respostas 4xx (%)",
+      "type": "timeseries",
+      "description": "Percentual de respostas 4xx sobre o total nos últimos 5 minutos.",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+      "targets": [{ "expr": "100 * (sum(rate(http_requests_total{status=\"4xx\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 1e-9)", "legendFormat": "4xx", "refId": "A" }]
+    },
+    {
+      "id": 5,
+      "title": "Requisições por segundo por rota",
+      "type": "timeseries",
+      "description": "Taxa de requisições por segundo, agrupada pela rota FastAPI.",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps", "color": { "mode": "palette-classic" } }, "overrides": [] },
+      "targets": [{ "expr": "sum by (handler) (rate(http_requests_total[1m]))", "legendFormat": "{{handler}}", "refId": "A" }]
+    },
+    {
+      "id": 6,
+      "title": "CPU da API",
+      "type": "timeseries",
+      "description": "Uso de CPU do processo da API em núcleos, derivado de process_cpu_seconds_total.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "cores", "color": { "mode": "palette-classic" } }, "overrides": [] },
+      "targets": [{ "expr": "rate(process_cpu_seconds_total[1m])", "legendFormat": "CPU", "refId": "A" }]
+    },
+    {
+      "id": 7,
+      "title": "Memória residente da API",
+      "type": "timeseries",
+      "description": "Memória residente do processo da API.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes", "color": { "mode": "palette-classic" } }, "overrides": [] },
+      "targets": [{ "expr": "process_resident_memory_bytes", "legendFormat": "RSS", "refId": "A" }]
+    }
+  ]
+}

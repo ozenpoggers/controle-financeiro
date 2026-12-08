@@ -57,6 +57,13 @@ def test_health():
     assert resposta.json()["status"] == "ok"
 
 
+def test_metrics_exposes_http_request_metrics():
+    resposta = client.get("/metrics")
+
+    assert resposta.status_code == 200
+    assert "http_requests_total" in resposta.text
+
+
 def test_listar_movimentacoes():
     resposta = client.get("/movimentacoes/")
 
